@@ -1,4 +1,5 @@
 from pdf2image.exceptions import PDFInfoNotInstalledError
+from docx import Document
 
 from utils import pdf_parser
 
@@ -34,3 +35,19 @@ def test_extract_text_from_pdf_handles_missing_poppler(monkeypatch):
     result = pdf_parser.extract_text_from_pdf("dummy.pdf")
 
     assert result == ""
+
+
+def test_extract_text_from_docx_includes_table_content(tmp_path):
+    doc_path = tmp_path / "resume.docx"
+    document = Document()
+    document.add_paragraph("Summary")
+    table = document.add_table(rows=1, cols=1)
+    cell = table.cell(0, 0)
+    cell.text = "Experience with numpy and pandas and git"
+    document.save(doc_path)
+
+    result = pdf_parser.extract_text_from_docx(str(doc_path))
+
+    assert "numpy" in result.lower()
+    assert "pandas" in result.lower()
+    assert "git" in result.lower()

@@ -43,9 +43,37 @@ def extract_text_from_pdf(file_path):
     return "\n".join(text_parts)
 
 
+def _collect_docx_text(element):
+    parts = []
+    if hasattr(element, "text"):
+        text = (element.text or "").strip()
+        if text:
+            parts.append(text)
+
+    if hasattr(element, "_children"):
+        for child in element._children:
+            parts.extend(_collect_docx_text(child))
+
+    if hasattr(element, "rows"):
+        for row in element.rows:
+            for cell in row.cells:
+                parts.extend(_collect_docx_text(cell))
+
+    return parts
+
+
 def extract_text_from_docx(file_path):
     doc = Document(file_path)
-    text = ""
+    text_parts = []
     for paragraph in doc.paragraphs:
-        text = text + paragraph.text + "\n"
-    return text
+        if paragraph.text.strip():
+            text_parts.append(paragraph.text.strip())
+
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                cell_text = "\n".join(part for part in _collect_docx_text(cell) if part)
+                if cell_text.strip():
+                    text_parts.append(cell_text.strip())
+
+    return "\n".join(text_parts)
