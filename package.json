@@ -1,0 +1,33 @@
+{
+  "name": "foliomatch",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js",
+    "format": "prettier --write src tests index.html vite.config.js",
+    "demo": "vite build --mode standalone && node scripts/inline.js",
+    "e2e": "playwright test",
+    "evaluate": "node scripts/evaluate.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "fflate": "0.8.4",
+    "lucide": "1.94.0",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0",
+    "vite": "8.4.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

@@ -1,97 +1,79 @@
-# Resume Screener
+# Resume Screening System
 
-An NLP-powered resume screening tool that matches resumes against job descriptions using TF-IDF similarity and skill-overlap scoring — built on a 250-occupation skill taxonomy sourced from the U.S. Department of Labor's O*NET database.
+**Version 2.0 · FolioMatch** upgrades the original Python and Streamlit resume screener in this repository. [See what changed](CHANGELOG.md) or explore the [original project notes](docs/original-README.md).
+
+**[Try the interactive demo](./FolioMatch-Demo.html)** · [Run locally](#run-locally) · [Deploy](#deploy) · [Scoring](#how-the-score-works)
+
+On GitHub, open the demo link, click **Download raw file**, then open the saved HTML in a modern browser. The sample report opens immediately. No account, installation or API key is needed. The single-file demo accepts pasted text. The hosted app also reads PDF, DOCX and TXT files.
+
+## Can it tell different jobs apart?
+
+Start with Maya's fictional analyst resume. Switch the role from **Data Analyst** to **Backend Engineer** to **Registered Nurse**. Select a skill to read the words that triggered it. Then switch back to Data Analyst, add “Built a Power BI dashboard” to the sample resume and select **Analyze resume**. Skill coverage should rise from 85.7% to 100%.
+
+| Sample resume ↓ / Job → | Data Analyst | Backend Engineer | Registered Nurse |
+| --- | ---: | ---: | ---: |
+| Data Analyst | **66.3%** | 21.5% | 0% |
+| Backend Engineer | 9.1% | **53.7%** | 0% |
+| Registered Nurse | 0% | 0% | **59.0%** |
+
+Run `npm run evaluate` to reproduce all nine comparisons. Each sample scores highest against its intended role. These three hand-written profiles illustrate behavior. They cannot establish real-world accuracy or fairness. The nursing example also shows why the default 60% target would be a poor automatic cutoff.
 
 ## Features
 
-- Upload resumes in PDF or DOCX format
-- OCR fallback (Tesseract) for image-based/scanned PDF content that standard text extraction can't read
-- Skill extraction via spaCy's `PhraseMatcher` against a 5,000+ term vocabulary spanning 250 occupations
-- Match scoring blending TF-IDF + cosine similarity (40%) with skill overlap (60%)
-- Keyword-based fallback scoring for job descriptions that don't name specific recognized skills
-- Automatic role prediction — infers the most likely job title from a resume's extracted skills
-- Interactive Streamlit dashboard with match gauge, matched/missing skill tags, and comparison chart
-- Adjustable match threshold via sidebar slider
+- Compare an editable resume and job description side by side, with light and dark themes and a mobile layout.
+- Read PDF, DOCX tables and UTF-8 TXT files up to 5 MB. English OCR runs on PDF pages without embedded text, up to 12 pages per PDF.
+- Inspect matched and absent terms, check source sentences, adjust the target and print a report or save it as PDF.
+- Compare ten recent reports in memory. The latest report replaces stale results whenever text changes and you run the analysis again.
+- Process documents in the browser. There is no resume API, database, analytics tracker or third-party model call. The static host serves the app, fonts, PDF worker and OCR assets. It can log normal asset requests. History includes filenames and detected terms. Reload to clear session history. Printed files remain on your device.
 
-## Tech stack
+## How the score works
 
-**NLP & ML:** spaCy (`PhraseMatcher`), scikit-learn (`TfidfVectorizer`, `cosine_similarity`)
-**Document processing:** pdfplumber, pytesseract + pdf2image (OCR), python-docx
-**Data:** pandas, O*NET database (occupation & skill taxonomy)
-**Visualization / UI:** Streamlit, Plotly
-**Testing:** pytest
-**Config:** python-dotenv
+1. Normalize Unicode and tokenize technical terms, preserving punctuation in C++, C# and Node.js. Match whole phrases with a prefix tree. Aliases such as JS and JavaScript count once. JavaScript alone cannot satisfy Java.
+2. Divide the number of matching job skills by the number of unique detected job skills. When there are none, use up to ten frequent non-stopword job terms and label the result as keyword coverage.
+3. Calculate cosine similarity over word and word-pair counts with smoothed inverse document frequency fitted to the two texts.
+4. Combine **60% coverage + 40% similarity**. Round the final result to one decimal place. The target only changes the comparison label. For the analyst demo, 6 out of 7 skills match, and text similarity is about 37.1%.
+5. Show an optional related occupation only for at least four shared terms and a binary cosine similarity of at least 0.5. This heuristic has no effect on the score.
 
-## How it works
+The index covers 923 occupational profiles and 8,786 distinct raw terms from the supplied O*NET extracts. The matcher filters ambiguous terms and adds selected aliases. Run `python3 scripts/build.py` from the project root to regenerate the JSON after changing the source tables. Python is optional for development and unused at runtime.
 
-1. **Resume upload** (PDF/DOCX) → text extraction via `pdfplumber` / `python-docx`. Pages with no extractable text (e.g. image-based headers from design templates) fall back to Tesseract OCR.
-2. **Text cleaning** via regex — lowercase, strip noise symbols, collapse whitespace.
-3. **Skill extraction** — spaCy's `PhraseMatcher` checks cleaned text against a 5,418-term vocabulary built from O*NET's Software Skills and Knowledge datasets across 250 real occupations.
-4. **Scoring** — TF-IDF cosine similarity between resume and job description text, blended with a skill-overlap ratio (or a keyword-fallback score if the job description names no recognized taxonomy skills).
-5. **Role prediction** — Jaccard similarity between the resume's extracted skill set and each of 250 occupation skill profiles; the highest-scoring occupation is returned as the predicted role.
-6. **Results** rendered via Streamlit: match score gauge, predicted role, matched/missing skill tags, and a comparison bar chart.
+### Limitations
 
-## Setup
+Use this for resume review and exploration. A mention does not establish proficiency, and a missing term can reflect wording. Negation, required versus preferred skills, repetition, uncommon synonyms, complex layouts and scanned text may distort the score. Review extracted text and evaluate people individually. Do not automate hiring decisions with this score. OCR can be slow on phones. DOCX headers, images and embedded objects are outside the text reader. Use pasted text if a file is encrypted, unreadable or too long.
 
-```bash
-git clone <your-repo-url>
-cd resume-screening-system
-python -m venv venv
-venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-python -m spacy download en_core_web_sm
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
 ```
 
-Install Tesseract OCR and Poppler (links below), then create a `.env` file in the project root:
+Open the URL printed in the terminal. Append `#demo` to start with the live example.
 
-```
-TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
-POPPLER_PATH=C:\path\to\poppler\Library\bin
-```
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Check the matcher and scoring regressions |
+| `npm run evaluate` | Compare the three sample profiles across all three jobs |
+| `npm run build` | Create the static site in `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run demo` | Regenerate the portable HTML after changing the app |
+| `npx playwright install chromium` then `npm run e2e` | Test the built site and portable demo after both builds |
 
-Run the app:
+The CI workflow runs the scoring checks, builds and browser tests. Commit the regenerated HTML when you update the demo. The production build copies local PDF and OCR resources into a generated folder. Avoid opening the built index directly from disk. Use the standalone demo for that.
 
-```bash
-streamlit run app.py
-```
+## Deploy
 
-Run tests:
+Commit the extracted project contents at the repository root, including `.github/`. Keep `node_modules/`, `public/runtime/` and `dist/` out of Git. The site needs no secrets.
 
-```bash
-python -m pytest
-```
+- **GitHub Pages** — Under **Settings → Pages**, choose **GitHub Actions**. Open **Actions → Publish demo → Run workflow** on the default branch. The workflow summary provides a direct demo link. Rerun it to publish updates.
+- **Vercel** — Import the repository as a Vite project. The included configuration builds with `npm run build` and serves `dist`.
+- **Render** — Import the blueprint in `render.yaml` or create a Static Site with build command `npm ci && npm run build` and publish directory `dist`.
 
-**OCR dependencies:**
-- Tesseract: https://github.com/UB-Mannheim/tesseract/wiki
-- Poppler: https://github.com/oschwartz10612/poppler-windows/releases
+After publishing, put your deployed URL ending in `/#demo` in the GitHub **About → Website** field and add it above the portable demo link. Verify one upload and one scanned PDF on your deployed origin. Test a mobile browser before sharing widely.
 
-**Regenerating the skill brain (optional):** `data/skills_brain.json` is already included in this repo and is required at runtime — the app doesn't rebuild it automatically. To regenerate it from source, download `Occupation Data.txt`, `Software Skills.txt`, and `Knowledge.txt` from [onetcenter.org/database.html](https://www.onetcenter.org/database.html) into `data/`, then run:
+## Project notes
 
-```bash
-python -m utils.build_skills_brain
-```
+This version ports the original Python/Streamlit document comparison workflow to browser JavaScript. It uses Vite, PDF.js, Tesseract.js, fflate and Lucide. The matching code is in [src/engine.js](src/engine.js), file handling in [src/parse.js](src/parse.js) and example content in [src/examples.js](src/examples.js). The portable demo and full site share the same scoring code.
 
-## Screenshots
-
-![Application Screenshot 2](screenshots/screenshot_02.png)
-
-![Application Screenshot 1](screenshots/screenshot_01.png)
-
-## Known limitations
-
-- Skill/role matching uses **exact-phrase matching** against a fixed taxonomy — it won't recognize synonyms or rephrased skills (e.g. "patient care" vs. the taxonomy's "medicine and dentistry").
-- TF-IDF similarity only rewards literal shared vocabulary; two texts describing the same role in very different words can score lower than a human reviewer would expect.
-- OCR text extraction (for image-based PDF content) is not 100% accurate and can misread characters.
-- Role prediction is currently capped at 250 occupations, out of O*NET's full 900+.
-
-## Future improvements
-
-- Semantic/embedding-based matching (e.g. Sentence-BERT) to catch paraphrased or synonymous skills that exact-phrase matching misses
-- Expand occupation coverage beyond 250
-- Fuzzy matching for near-miss skill terms
-- Per-domain weighting (e.g. weight "Knowledge" areas higher for non-technical roles)
-
-## What I learned
-
-Don't rush to outside help the moment you hit a bug. I ran into several import errors and turned to GitHub Copilot for a quick fix — but it ended up erasing a feature I'd built and replacing it with its own logic I didn't understand, so I had to backtrack and fix it properly myself. Around the same time, I also realized my import errors were caused by running files with VS Code's Run button instead of the terminal — switching to the terminal resolved that class of bug entirely. Beyond that, I learned how many real limitations pdfplumber has (it can't read text that's actually rendered as an image), and how genuinely useful the regex module is for cleaning and working with text-based data.
-Then, while testing the app, I ran into another issue: pasting a doctor job description against an AI Engineer resume still showed a 30% match, which was clearly wrong. I traced it to a fallback value in my own scoring logic that was silently guaranteeing a minimum score regardless of actual relevance — so I cleaned that up too.
+Contains adapted [O*NET® Database](https://www.onetcenter.org/database.html) material from the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The supplied extracts were grouped, filtered and normalized. O*NET® is a trademark of USDOL/ETA. USDOL/ETA has not approved or endorsed these modifications. See [third-party notices](public/NOTICES.txt).

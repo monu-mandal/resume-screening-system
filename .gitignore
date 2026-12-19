@@ -24,3 +24,12 @@ htmlcov/
 *.jpeg
 *.gif
 *.webp
+
+node_modules/
+dist/
+.vercel/
+
+public/runtime/
+.demo/
+test-results/
+playwright-report/

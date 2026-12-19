@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FolioMatch · Resume analyzer</title>
+    <meta
+      name="description"
+      content="Compare your resume to a job description privately in your browser. Try three sample roles and explore the score."
+    />
+    <link rel="icon" href="./mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="brand">
+          <img width="36" height="36" src="./mark.svg" alt="" />FolioMatch
+        </div>
+        <nav>
+          <button id="home" class="active">
+            <i data-lucide="scan-line"></i>Analyzer</button
+          ><button id="history"><i data-lucide="history"></i>History</button>
+        </nav>
+        <div class="row tools">
+          <button id="help">
+            <i data-lucide="circle-help"></i><span>How it works</span></button
+          ><button id="theme" aria-label="Toggle color theme">
+            <i data-lucide="moon"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row intro">
+        <div>
+          <h1>Resume analyzer</h1>
+          <p>
+            Compare your resume with a job description to see where your skills
+            align.
+          </p>
+        </div>
+        <button class="secondary" id="demo">
+          <i data-lucide="play"></i>Try live demo
+        </button>
+      </div>
+      <section id="samples" hidden class="row panel">
+        <b>Compare sample roles</b>
+        <div id="roles"></div>
+        <button id="exit">Exit demo <i data-lucide="x"></i></button>
+      </section>
+      <section id="results" hidden tabindex="-1">
+        <div class="row heading">
+          <h2 id="reportTitle">Match report</h2>
+          <button id="print">
+            <i data-lucide="download"></i>Print / Save PDF
+          </button>
+        </div>
+        <div class="grid report">
+          <article class="panel score">
+            <div class="ring">
+              <div>
+                <strong id="value"></strong><small>Overall match</small>
+              </div>
+            </div>
+            <div class="metrics">
+              <b id="status"></b>
+              <div class="row">
+                <span id="metric">Skill coverage</span><b id="coverage"></b>
+              </div>
+              <progress aria-label="Coverage" max="100" id="cov"></progress>
+              <div class="row">Text similarity<b id="similarity"></b></div>
+              <progress aria-label="Similarity" id="sim" max="100"></progress>
+            </div>
+          </article>
+          <article class="panel breakdown">
+            <h3 id="yes"></h3>
+            <div class="tags" id="hits"></div>
+            <h3 id="no"></h3>
+            <div class="tags" id="gaps"></div>
+          </article>
+        </div>
+        <p id="tip"></p>
+        <p id="role"></p>
+        <small
+          >Select a term to see its source. 60% coverage + 40% text similarity.
+          This score measures wording overlap, not qualifications.</small
+        >
+      </section>
+      <div class="grid inputs">
+        <article class="panel">
+          <div class="row head">
+            <h2><i data-lucide="file-user"></i>Resume</h2>
+            <div class="tabs">
+              <button id="upload">Upload</button
+              ><button id="paste">Paste text</button>
+            </div>
+          </div>
+          <input type="file" id="file" accept=".pdf,.docx,.txt" hidden />
+          <button id="drop">
+            <img src="./src/paper.svg" alt="" /><strong
+              >Drop your resume here</strong
+            ><span>or <b>browse files</b> to upload</span
+            ><small>PDF, DOCX or TXT · Up to 5 MB</small>
+          </button>
+          <div class="box" id="resumeBox" hidden>
+            <textarea
+              id="resume"
+              maxlength="60000"
+              aria-label="Resume text"
+              placeholder="Paste your resume here…"
+            ></textarea>
+            <div class="row">
+              <small id="source">0 words</small
+              ><button id="clearResume">Clear</button>
+            </div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="row head">
+            <h2><i data-lucide="briefcase-business"></i>Job description</h2>
+            <button id="example">
+              <i data-lucide="wand-sparkles"></i>Use sample
+            </button>
+          </div>
+          <div class="box">
+            <textarea
+              id="job"
+              aria-label="Job description"
+              maxlength="20000"
+              placeholder="Paste the job description here, including responsibilities, required skills and qualifications…"
+            ></textarea>
+            <div class="row">
+              <small id="count">0 words</small
+              ><button id="clearJob">Clear</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p id="message" role="status"></p>
+      <section class="panel row actions">
+        <div class="target">
+          <label for="threshold"
+            ><i data-lucide="sliders-horizontal"></i>Match target</label
+          ><input
+            id="threshold"
+            type="range"
+            min="10"
+            max="100"
+            value="60"
+            step="5"
+          /><output for="threshold" id="target">60%</output>
+        </div>
+        <div class="row">
+          <button id="reset"><i data-lucide="rotate-ccw"></i>Reset</button
+          ><button id="run" class="primary">
+            <i data-lucide="scan-line"></i>Analyze resume<i
+              data-lucide="arrow-right"
+            ></i>
+          </button>
+        </div>
+      </section>
+      <footer>
+        <i data-lucide="shield-check"></i>Your documents stay in this browser.
+        Nothing is uploaded.
+      </footer>
+    </main>
+    <dialog>
+      <div class="row">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="info">
+        <h3>1. Add your documents</h3>
+        <p>
+          Paste both texts or try the demo. Check the extracted text for errors,
+          especially after scanning.
+        </p>
+        <h3>2. Read the breakdown</h3>
+        <p>
+          60% of the score comes from recognized job skills also mentioned in
+          the resume. If none are recognized in the job, we use up to ten
+          frequent keywords instead.
+        </p>
+        <p>
+          The other 40% measures TF-IDF cosine similarity of words and word
+          pairs. Your target changes the comparison label only.
+        </p>
+        <h3>3. Check the evidence</h3>
+        <p>
+          Review missing terms in context. Synonyms, negations and optional
+          requirements can mislead the matcher. Always use human review.
+        </p>
+        <p>
+          History holds up to ten reports in memory, without the full documents.
+          Reload to clear everything.
+        </p>
+        <small
+          >Includes adapted O*NET® data from the U.S. Department of Labor,
+          Employment and Training Administration ·
+          <a href="https://www.onetcenter.org/database.html">Source</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/"
+            >CC BY 4.0</a
+          ></small
+        >
+      </div>
+      <div id="records"></div>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
