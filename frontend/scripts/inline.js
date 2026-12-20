@@ -23,6 +23,6 @@ const notices = fs
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;");
 fs.writeFileSync(
-  "FolioMatch-Demo.html",
+  "../FolioMatch-Demo.html",
   html.replace("</body>", () => "<pre hidden>" + notices + "</pre></body>"),
 );

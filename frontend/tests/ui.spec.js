@@ -18,7 +18,7 @@ test("demo explains matches and restores the original text", async ({
 });
 test("offline mobile demo and edited report", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto(pathToFileURL("FolioMatch-Demo.html").href);
+  await page.goto(pathToFileURL("../FolioMatch-Demo.html").href);
   await expect(page.locator("#value")).toHaveText("66.3%");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     360,
@@ -53,4 +53,26 @@ test("DOCX table, malformed PDF and TXT", async ({ page }) => {
   await expect(page.locator("#resume")).toHaveValue("SQL");
   await upload("test.txt", Buffer.from("GitHub"));
   await expect(page.locator("#resume")).toHaveValue("GitHub");
+});
+test("opt-in API receives only the texts and matches local scoring", async ({
+  page,
+}) => {
+  const requests = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/analyze")) requests.push(r.postDataJSON());
+  });
+  await page.goto("/#demo");
+  await expect(page.locator("#value")).toHaveText("66.3%");
+  expect(requests).toHaveLength(0);
+  await page.selectOption("#processor", "api");
+  await page.click("#run");
+  await expect(page.locator("#processed")).toHaveText("Scored by Python API");
+  await expect(page.locator("#value")).toHaveText("66.3%");
+  expect(Object.keys(requests[0]).sort()).toEqual(["job", "resume"]);
+  await page.route("**/api/analyze", (route) => route.abort());
+  await page.click("#run");
+  await expect(page.locator("#message")).toContainText("Cannot reach");
+  await page.selectOption("#processor", "local");
+  await page.click("#run");
+  await expect(page.locator("#processed")).toHaveText("Scored on device");
 });

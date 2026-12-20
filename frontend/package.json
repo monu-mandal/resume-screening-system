@@ -1,6 +1,6 @@
 {
   "name": "foliomatch",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,8 @@
     "format": "prettier --write src tests index.html vite.config.js",
     "demo": "vite build --mode standalone && node scripts/inline.js",
     "e2e": "playwright test",
-    "evaluate": "node scripts/evaluate.js"
+    "evaluate": "node scripts/evaluate.js",
+    "build:static": "vite build --mode static"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",

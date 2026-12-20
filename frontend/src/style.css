@@ -738,3 +738,32 @@ summary {
     display: none;
   }
 }
+#processing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 0;
+  flex-wrap: wrap;
+}
+#processing label {
+  font-weight: 600;
+}
+#processor {
+  border: 1px solid var(--line);
+  color: var(--blue);
+  background: var(--panel);
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+#processed {
+  display: block;
+  margin-top: 15px;
+  font-weight: 600;
+  color: var(--blue);
+}
+@media print {
+  #processing {
+    display: none;
+  }
+}

@@ -1,66 +1,9 @@
-import roles from "../data/skills_brain.json" with { type: "json" };
+import rules from "../../data/rules.json" with { type: "json" };
+const { families } = rules;
+const stop = new Set(rules.stop),
+  ignored = new Set(rules.ignored);
+import roles from "../../data/skills_brain.json" with { type: "json" };
 
-const families = {
-  SQL: [
-    "structured query language",
-    "structure query language sql",
-    "structured query language sql",
-  ],
-  Java: ["oracle java", "sun microsystems java"],
-  JavaScript: ["js"],
-  TypeScript: ["ts"],
-  Python: ["py"],
-  React: ["react.js", "reactjs"],
-  "Node.js": ["nodejs", "node js"],
-  Excel: ["microsoft excel", "ms excel"],
-  "Power BI": ["powerbi", "microsoft power bi"],
-  AWS: ["amazon web services", "amazon web services aws software"],
-  Azure: ["microsoft azure"],
-  GitHub: ["git hub"],
-  Git: [],
-  "C++": [],
-  "C#": [],
-  PostgreSQL: ["postgres"],
-  Tableau: [],
-  NumPy: ["num py"],
-  pandas: [],
-  "scikit-learn": ["sklearn", "scikit learn"],
-  "Machine learning": [],
-  "Data analysis": [],
-  "Data visualization": ["data visualisation"],
-  "A/B testing": [],
-  Statistics: [],
-  ETL: [],
-  Docker: [],
-  Kubernetes: ["k8s"],
-  HTML: ["html5"],
-  CSS: ["css3"],
-  "Next.js": ["nextjs"],
-  "REST API": ["rest apis", "restful apis", "restful api"],
-  "CI/CD": [],
-  Django: [],
-  Flask: [],
-  FastAPI: [],
-  MySQL: [],
-  MongoDB: [],
-  Redis: [],
-  Linux: [],
-  Figma: [],
-  Spark: ["apache spark"],
-  "Patient care": [],
-  CPR: [],
-  "Clinical documentation": [],
-  "Medication administration": [],
-  "Vital signs": [],
-  Phlebotomy: [],
-  BLS: ["basic life support"],
-  "Infection control": [],
-};
-const stop = new Set(
-  "a an the at on in to from by into and for or of with is as this that are it be using use our their your you we will has have can experience skills work working team required seeking strong must role job years ability knowledge looking including".split(
-    " ",
-  ),
-);
 // Preserve punctuation inside technical terms without matching substrings.
 const tokenize = (text) =>
   text.normalize("NFKC").match(/\.?[\p{L}\d]+(?:\.[\p{L}\d]+)*(?:\+\+|#)?/gu) ||
@@ -69,11 +12,7 @@ const key = (s) => tokenize(s).join(" ").toLowerCase();
 const labels = new Map();
 for (const [label, aliases] of Object.entries(families))
   for (const s of [label, ...aliases]) labels.set(key(s), label);
-const ignored = new Set(
-  "j xv analyze design dig jet go access word outlook teams project slack excel windows office zoom rust spark swift notion unity".split(
-    " ",
-  ),
-);
+
 const index = new Map();
 function add(term, label) {
   const tokens = key(term).split(" ");

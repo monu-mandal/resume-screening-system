@@ -1,3 +1,4 @@
+import { requestReport } from "./api.js";
 import "./style.css";
 import {
   createIcons,
@@ -49,7 +50,11 @@ let current = null,
 function message(text) {
   $("message").textContent = text;
 }
+let pending = null;
 function invalidate() {
+  pending?.abort();
+  pending = null;
+  $("run").disabled = false;
   current = null;
   $("results").hidden = true;
   message("");
@@ -169,7 +174,7 @@ function show(report) {
     : "";
   target();
 }
-function run() {
+async function run() {
   const text = $("resume").value.trim(),
     job = $("job").value.trim();
   invalidate();
@@ -182,8 +187,24 @@ function run() {
     $(!text ? ($("drop").hidden ? "resume" : "drop") : "job").focus();
     return;
   }
+  const remote = $("processor").value === "api";
+  const controller = new AbortController();
+  pending = controller;
+  const timeout = setTimeout(() => controller.abort(), 30000);
   try {
-    const result = analyze(text, job);
+    if (remote) {
+      message("Analyzing text with the Python API…");
+      $("run").disabled = true;
+    }
+    const result = remote
+      ? await requestReport(text, job, controller.signal)
+      : analyze(text, job);
+    if (pending !== controller) return;
+    message("");
+    $("processed").textContent = remote
+      ? "Scored by Python API"
+      : "Scored on device";
+
     const label = selected || filename || "Pasted resume";
     reports.unshift({
       result,
@@ -200,7 +221,18 @@ function run() {
     if (!backup || $("samples").getBoundingClientRect().top < 0)
       $(backup ? "samples" : "results").scrollIntoView({ block: "start" });
   } catch (err) {
-    message(err.message);
+    if (pending === controller)
+      message(
+        controller.signal.aborted || err instanceof TypeError
+          ? "Cannot reach the Python API. Retry or choose On device."
+          : err.message,
+      );
+  } finally {
+    clearTimeout(timeout);
+    if (pending === controller) {
+      pending = null;
+      $("run").disabled = false;
+    }
   }
 }
 function choose(title) {
@@ -343,6 +375,19 @@ $("history").onclick = () => {
   }
   dialog.showModal();
 };
+if (!offline && import.meta.env.MODE !== "static") {
+  $("processing").hidden = false;
+  $("processor").onchange = () => {
+    invalidate();
+    const remote = $("processor").value === "api";
+    $("privacy").textContent = remote
+      ? "Analysis sends both texts to this server. Files stay on your device."
+      : "Your text stays in this browser.";
+    $("notice").textContent = remote
+      ? "The API processes text without saving it."
+      : "Your documents stay in this browser. Nothing is uploaded.";
+  };
+}
 mode(offline);
 if (offline) {
   document.querySelector(".tabs").hidden = true;
@@ -377,7 +422,9 @@ async function read(file) {
   if (!file || loading) return;
   loading = true;
   invalidate();
-  const controls = [...document.querySelectorAll("main button,textarea")];
+  const controls = [
+    ...document.querySelectorAll("main button,textarea,select"),
+  ];
   controls.forEach((el) => (el.disabled = true));
   message("Reading document on this device…");
   try {

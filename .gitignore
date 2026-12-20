@@ -29,7 +29,7 @@ node_modules/
 dist/
 .vercel/
 
-public/runtime/
+frontend/public/runtime/
 .demo/
 test-results/
 playwright-report/

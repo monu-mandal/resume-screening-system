@@ -1,5 +1,13 @@
 # Resume Screening System · Project history
 
+## 2.1.0 · Frontend and backend split
+
+- Moved Vite, parsing, browser tests and the portable demo builder to `frontend/`.
+- Added `backend/` with FastAPI, independent Python scoring, validation, health checks and API tests.
+- Both engines read common rules in `data/`. Browser scoring remains the default for privacy.
+- Render uses a Docker web service for both layers. Vercel and Pages use the static build.
+- Run npm commands from `frontend/` or use `npm --prefix frontend` from the root.
+
 ## 2.0.0 · FolioMatch
 
 The goal remains the same. Compare a resume with a job description and explain the score. Moving analysis into the visitor’s browser keeps documents on their device and makes the demo usable on static hosting.
@@ -15,7 +23,7 @@ The goal remains the same. Compare a resume with a job description and explain t
 
 ### Why change the matcher?
 
-An alias search could find “py” inside “copy” and “java” inside “JavaScript”. The new matcher checks whole tokens. The [regression tests](tests/scoring.test.js) cover both cases. Text overlap still misses context such as “no experience with Python”. Review the supporting sentence before interpreting a match.
+An alias search could find “py” inside “copy” and “java” inside “JavaScript”. The new matcher checks whole tokens. The [regression tests](frontend/tests/scoring.test.js) cover both cases. Text overlap still misses context such as “no experience with Python”. Review the supporting sentence before interpreting a match.
 
 ### Migration
 

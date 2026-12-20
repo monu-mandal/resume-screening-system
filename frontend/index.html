@@ -6,7 +6,7 @@
     <title>FolioMatch · Resume analyzer</title>
     <meta
       name="description"
-      content="Compare your resume to a job description privately in your browser. Try three sample roles and explore the score."
+      content="Compare your resume to a job description with explainable scoring. Try three sample roles and explore the score."
     />
     <link rel="icon" href="./mark.svg" />
   </head>
@@ -79,6 +79,7 @@
             <div class="tags" id="gaps"></div>
           </article>
         </div>
+        <small id="processed"></small>
         <p id="tip"></p>
         <p id="role"></p>
         <small
@@ -136,6 +137,14 @@
           </div>
         </article>
       </div>
+      <div id="processing" hidden>
+        <label for="processor">Analysis mode</label>
+        <select id="processor">
+          <option value="local">On device</option>
+          <option value="api">Python API</option>
+        </select>
+        <small id="privacy">Your text stays in this browser.</small>
+      </div>
       <p id="message" role="status"></p>
       <section class="panel row actions">
         <div class="target">
@@ -160,8 +169,10 @@
         </div>
       </section>
       <footer>
-        <i data-lucide="shield-check"></i>Your documents stay in this browser.
-        Nothing is uploaded.
+        <i data-lucide="shield-check"></i
+        ><span id="notice"
+          >Your documents stay in this browser. Nothing is uploaded.</span
+        >
       </footer>
     </main>
     <dialog>
