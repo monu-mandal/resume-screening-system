@@ -4,7 +4,7 @@
 
 **[Try the interactive demo](./FolioMatch-Demo.html)** · [Run locally](#run-locally) · [Deploy](#deploy) · [Scoring](#how-the-score-works)
 
-On GitHub, open the demo link, click **Download raw file**, then open the saved HTML in a modern browser. The sample report opens immediately. No account, installation or API key is needed. The single-file demo accepts pasted text. The hosted app also reads PDF, DOCX and TXT files. To try server scoring, run the full app below, open the demo, select **Python API**, then click **Analyze resume**.
+On GitHub, open the demo link, click **Download raw file**, then open the saved HTML in a modern browser. The sample report opens immediately. No account, installation or API key is needed. Click **Upload** beside **Resume** or **Job description** to replace that sample with a PDF, Word (.doc or .docx) or TXT file. Review the extracted text in both fields, then click **Analyze resume**. You can also paste text. The portable demo reads selectable PDF text offline. Use the full app for scanned PDFs. To try server scoring, run the full app below, open the demo, select **Python API**, then click **Analyze resume**.
 
 ## Can it tell different jobs apart?
 
@@ -21,7 +21,7 @@ Run `npm --prefix frontend run evaluate` to reproduce all nine comparisons. Each
 ## Features
 
 - Compare an editable resume and job description side by side, with light and dark themes and a mobile layout.
-- Read PDF, DOCX tables and UTF-8 TXT files up to 5 MB. English OCR runs on PDF pages without embedded text, up to 12 pages per PDF.
+- Both fields accept PDF (up to 12 pages), Word 97–2003 binary DOC, DOCX including tables, and UTF-8 TXT. Each file can be up to 5 MB. The text limits are 60,000 characters for a resume and 20,000 for a job description. In the full and static web apps, English OCR runs on PDF pages without embedded text.
 - Inspect matched and absent terms, check source sentences, adjust the target and print a report or save it as PDF.
 - Compare ten recent reports in memory. The latest report replaces stale results whenever text changes and you run the analysis again.
 - **On device** is selected by default. The browser runs the matcher locally. The standalone demo and static builds support this mode only.
@@ -51,7 +51,7 @@ The index covers 923 occupational profiles and 8,786 distinct raw terms from the
 
 ### Limitations
 
-Use this for resume review and exploration. A mention does not establish proficiency, and a missing term can reflect wording. Negation, required versus preferred skills, repetition, uncommon synonyms, complex layouts and scanned text may distort the score. Review extracted text and evaluate people individually. Do not automate hiring decisions with this score. OCR can be slow on phones. DOCX headers, images and embedded objects are outside the text reader. Use pasted text if a file is encrypted, unreadable or too long.
+Use this for resume review and exploration. A mention does not establish proficiency, and a missing term can reflect wording. Negation, required versus preferred skills, repetition, uncommon synonyms, complex layouts and scanned text may distort the score. Review extracted text and evaluate people individually. Do not automate hiring decisions with this score. OCR can be slow on phones. The Word reader focuses on body text. Headers, images, embedded objects and complex fields may be missing. Save older Word versions or RTF files as DOCX first. Use pasted text if a file is encrypted, unreadable or too long.
 
 ## Run locally
 
@@ -115,4 +115,4 @@ For public API deployments configure request limits and monitoring at the host. 
 
 ## Credits
 
-Contains adapted [O*NET® Database](https://www.onetcenter.org/database.html) material from the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The supplied extracts were grouped, filtered and normalized. O*NET® is a trademark of USDOL/ETA. USDOL/ETA has not approved or endorsed these modifications. See [third-party notices](public/NOTICES.txt).
+Contains adapted [O*NET® Database](https://www.onetcenter.org/database.html) material from the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The supplied extracts were grouped, filtered and normalized. O*NET® is a trademark of USDOL/ETA. USDOL/ETA has not approved or endorsed these modifications. See [third-party notices](frontend/public/NOTICES.txt).

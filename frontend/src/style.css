@@ -767,3 +767,7 @@ summary {
     display: none;
   }
 }
+#jobUpload { margin-left:auto; padding:6px 9px; background:var(--pale); color:var(--blue); font-size:13px }
+.head:has(#jobUpload){height:auto;min-height:40px;flex-wrap:wrap;gap:4px}
+#source{overflow-wrap:anywhere}
+@media(max-width:480px){.head:has(#jobUpload) h2{width:100%}#jobUpload{margin-left:0}}

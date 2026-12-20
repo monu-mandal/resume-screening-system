@@ -78,7 +78,7 @@ function mode(paste) {
     $(id).setAttribute("aria-pressed", active);
   }
 }
-function fill(resume, job, file = "", paste = !!resume || offline) {
+function fill(resume, job, file = "", paste = !!resume) {
   filename = file;
   $("resume").value = resume;
   $("job").value = job;
@@ -242,7 +242,7 @@ function choose(title) {
   selected = title;
   $("samples").hidden = false;
   $("demo").hidden = true;
-  document.querySelector(".tabs").hidden = true;
+
   for (const btn of $("roles").children) {
     btn.classList.toggle("active", btn.textContent === title);
     btn.setAttribute("aria-pressed", btn.textContent === title);
@@ -264,7 +264,6 @@ function exit() {
   selected = "";
   $("samples").hidden = true;
   $("demo").hidden = false;
-  document.querySelector(".tabs").hidden = offline;
 }
 $("exit").onclick = exit;
 $("demo").onclick = () => choose("Data Analyst");
@@ -388,37 +387,37 @@ if (!offline && import.meta.env.MODE !== "static") {
       : "Your documents stay in this browser. Nothing is uploaded.";
   };
 }
-mode(offline);
-if (offline) {
-  document.querySelector(".tabs").hidden = true;
-  choose("Data Analyst");
-} else {
-  $("upload").onclick = () => {
-    if ($("resume").value) $("file").click();
-    else mode(false);
-  };
-  $("paste").onclick = () => {
-    mode(true);
-    $("resume").focus();
-  };
-  $("drop").onclick = () => $("file").click();
-  $("file").onchange = () => {
-    read($("file").files[0]);
-    $("file").value = "";
-  };
-  $("drop").ondragover = (e) => {
-    e.preventDefault();
-    $("drop").classList.add("over");
-  };
-  $("drop").ondragleave = () => $("drop").classList.remove("over");
-  $("drop").ondrop = (e) => {
-    e.preventDefault();
-    $("drop").classList.remove("over");
-    read(e.dataTransfer.files[0]);
-  };
-  if (location.hash === "#demo") choose("Data Analyst");
-}
-async function read(file) {
+mode(false);
+$("jobUpload").onclick = () => $("jobFile").click();
+$("jobFile").onchange = () => {
+  read($("jobFile").files[0], true);
+  $("jobFile").value = "";
+};
+$("upload").onclick = () => {
+  if ($("resume").value) $("file").click();
+  else mode(false);
+};
+$("paste").onclick = () => {
+  mode(true);
+  $("resume").focus();
+};
+$("drop").onclick = () => $("file").click();
+$("file").onchange = () => {
+  read($("file").files[0]);
+  $("file").value = "";
+};
+$("drop").ondragover = (e) => {
+  e.preventDefault();
+  $("drop").classList.add("over");
+};
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => {
+  e.preventDefault();
+  $("drop").classList.remove("over");
+  read(e.dataTransfer.files[0]);
+};
+if (offline || location.hash === "#demo") choose("Data Analyst");
+async function read(file, isJob = false) {
   if (!file || loading) return;
   loading = true;
   invalidate();
@@ -430,7 +429,13 @@ async function read(file) {
   try {
     const { parse } = await import("./parse.js");
     const text = await parse(file, message);
-    fill(text, $("job").value, file.name);
+    if (isJob && text.length > 20000)
+      throw Error("Please shorten the job description to 20,000 characters.");
+    const resume = isJob ? $("resume").value : text;
+    const job = isJob ? text : $("job").value;
+    const name = isJob ? filename : file.name;
+    if (backup) exit();
+    fill(resume, job, name);
     message("Review the extracted text before analyzing.");
   } catch (e) {
     message(e.message || "Cannot read document. Paste the text instead.");

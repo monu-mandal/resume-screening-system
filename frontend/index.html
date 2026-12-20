@@ -92,16 +92,17 @@
           <div class="row head">
             <h2><i data-lucide="file-user"></i>Resume</h2>
             <div class="tabs">
-              <button id="upload">Upload</button
+              <button id="upload" title="Upload resume · PDF, DOC, DOCX or TXT">
+                Upload</button
               ><button id="paste">Paste text</button>
             </div>
           </div>
-          <input type="file" id="file" accept=".pdf,.docx,.txt" hidden />
+          <input type="file" id="file" accept=".pdf,.doc,.docx,.txt" hidden />
           <button id="drop">
             <img src="./src/paper.svg" alt="" /><strong
               >Drop your resume here</strong
             ><span>or <b>browse files</b> to upload</span
-            ><small>PDF, DOCX or TXT · Up to 5 MB</small>
+            ><small>PDF, DOC, DOCX or TXT · Up to 5 MB</small>
           </button>
           <div class="box" id="resumeBox" hidden>
             <textarea
@@ -119,6 +120,18 @@
         <article class="panel">
           <div class="row head">
             <h2><i data-lucide="briefcase-business"></i>Job description</h2>
+            <input
+              id="jobFile"
+              type="file"
+              accept=".pdf,.doc,.docx,.txt"
+              hidden
+            />
+            <button
+              id="jobUpload"
+              title="Upload job description · PDF, DOC, DOCX or TXT"
+            >
+              Upload
+            </button>
             <button id="example">
               <i data-lucide="wand-sparkles"></i>Use sample
             </button>
@@ -183,8 +196,9 @@
       <div id="info">
         <h3>1. Add your documents</h3>
         <p>
-          Paste both texts or try the demo. Check the extracted text for errors,
-          especially after scanning.
+          Upload a PDF, DOC, DOCX or TXT file for either field, paste text or
+          try the demo. Check the extracted text for errors, especially after
+          scanning.
         </p>
         <h3>2. Read the breakdown</h3>
         <p>

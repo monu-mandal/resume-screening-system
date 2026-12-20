@@ -1,5 +1,31 @@
 import { unzipSync, strFromU8 } from "fflate";
 
+// The CFB browser build exposes a global in a classic worker.
+import cfbSource from "cfb/dist/cfb.min.js?raw";
+import readerSource from "./word.worker.js?raw";
+const standalone = import.meta.env.MODE === "standalone";
+let pdfWorkerURL;
+function legacyWord(data) {
+  if (![208, 207, 17, 224, 161, 177, 26, 225].every((v, i) => v === data[i]))
+    throw Error();
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(
+      new Blob([cfbSource, ";\n", readerSource], { type: "text/javascript" }),
+    );
+    const worker = new Worker(url);
+    const finish = (value) => {
+      clearTimeout(timer);
+      worker.terminate();
+      URL.revokeObjectURL(url);
+      if (typeof value === "string") resolve(value);
+      else reject(Error());
+    };
+    const timer = setTimeout(() => finish(null), 8000);
+    worker.onerror = () => finish(null);
+    worker.onmessage = (e) => finish(e.data);
+    worker.postMessage(data, [data.buffer]);
+  });
+}
 async function docx(bytes) {
   const name = "word/document.xml";
   const xml = unzipSync(bytes, {
@@ -25,13 +51,25 @@ async function docx(bytes) {
 async function pdf(data, notify) {
   const lib = await import("pdfjs-dist");
   const base = new URL("./runtime/", document.baseURI).href;
-  lib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
+  if (standalone && !pdfWorkerURL) {
+    const { default: source } =
+      await import("pdfjs-dist/build/pdf.worker.min.mjs?raw");
+    pdfWorkerURL = URL.createObjectURL(
+      new Blob([source], { type: "text/javascript" }),
+    );
+  }
+  lib.GlobalWorkerOptions.workerSrc =
+    pdfWorkerURL || base + "pdf.worker.min.mjs";
   const task = lib.getDocument({
     data,
-    standardFontDataUrl: base + "standard_fonts/",
-    cMapUrl: base + "cmaps/",
-    cMapPacked: true,
-    wasmUrl: base + "wasm/",
+    ...(standalone
+      ? {}
+      : {
+          standardFontDataUrl: base + "standard_fonts/",
+          cMapUrl: base + "cmaps/",
+          cMapPacked: true,
+          wasmUrl: base + "wasm/",
+        }),
     isEvalSupported: false,
     maxImageSize: 16000000,
   });
@@ -48,6 +86,10 @@ async function pdf(data, notify) {
         .join("")
         .trim();
       if (!text) {
+        if (standalone)
+          throw RangeError(
+            "This PDF has a page without selectable text. Use the full app for scanned PDFs, or paste the text.",
+          );
         notify(
           "Reading scanned page " +
             i +
@@ -92,8 +134,8 @@ async function pdf(data, notify) {
 export async function parse(file, notify) {
   if (file.size > 5 * 1024 ** 2) throw Error("Choose a file under 5 MB.");
   const ext = file.name.split(".").pop().toLowerCase();
-  if (!["txt", "docx", "pdf"].includes(ext))
-    throw Error("Choose a PDF, DOCX or TXT file.");
+  if (!["txt", "doc", "docx", "pdf"].includes(ext))
+    throw Error("Choose a PDF, DOC, DOCX or TXT file.");
   let text;
   try {
     const data = new Uint8Array(await file.arrayBuffer());
@@ -101,19 +143,22 @@ export async function parse(file, notify) {
     text =
       ext === "pdf"
         ? await pdf(data, notify)
-        : ext === "docx"
-          ? await docx(data)
-          : new TextDecoder("utf-8", { fatal: true }).decode(data);
+        : ext === "doc"
+          ? await legacyWord(data)
+          : ext === "docx"
+            ? await docx(data)
+            : new TextDecoder("utf-8", { fatal: true }).decode(data);
     if (text.includes("\0")) throw Error();
   } catch (e) {
-    if (e instanceof RangeError && e.message.startsWith("Use a PDF")) throw e;
+    if (e instanceof RangeError && /^(Use a PDF|This PDF)/.test(e.message))
+      throw e;
     throw Error(
       "Cannot read this file. Check for damage or password protection, or paste the text.",
     );
   }
   if (!text.trim())
-    throw Error("No readable text found. Paste your resume instead.");
+    throw Error("No readable text found. Paste the text instead.");
   if (text.length > 60000)
-    throw Error("Please shorten your resume to 60,000 characters.");
+    throw Error("Please shorten your document to 60,000 characters.");
   return text.trim();
 }
